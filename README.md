@@ -9,7 +9,7 @@ Test local : `python3 -m http.server 8765` puis http://localhost:8765
 
 ## 2. Application Android (APK) avec Capacitor
 - Automatique : poussez le dossier sur GitHub ; l'action « APK Android » produit `petits-pas-apk` (onglet Actions → Artifacts).
-- Manuel (PC x86_64 avec Node 22+, JDK 21, Android Studio) :
+- Manuel (PC x86_64 avec Node 24+, JDK 21, Android Studio) :
   ```
   npm install
   npm run build
