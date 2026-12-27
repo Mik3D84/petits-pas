@@ -1,0 +1,141 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4f8a8b"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>Petits Pas – Routine & activités TDAH</title>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--txt:#2d3142;--acc:#4f8a8b;--ok:#6aa84f;--soft:#e8efe9}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--txt)}
+header{background:var(--acc);color:#fff;padding:16px;text-align:center}h1{margin:0;font-size:1.4rem}
+nav{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:10px}
+nav button,.btn{border:0;border-radius:10px;padding:10px 14px;background:var(--soft);font-size:1rem;cursor:pointer}
+nav button.on,.btn.p{background:var(--acc);color:#fff}
+main{max-width:720px;margin:auto;padding:10px}.card{background:var(--card);border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:0 1px 4px #0001}
+.task{display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;margin:6px 0;background:var(--soft);font-size:1.1rem}
+.task.done{opacity:.55}.task.done span{text-decoration:line-through}.task input{width:24px;height:24px}
+.mom{flex:1;border:3px solid transparent;border-radius:12px;background:var(--soft);padding:8px 4px;cursor:pointer;font-size:.95rem;display:flex;flex-direction:column;align-items:center;gap:4px}.mom img{width:64px;height:64px;object-fit:contain;background:#fff;border-radius:8px}.mom.on{border-color:var(--acc);background:#d6e7e7;font-weight:bold}
+.pic img{width:56px;height:56px;object-fit:contain;display:block;background:#fff;border-radius:8px}.big .pic img{width:88px;height:88px}
+.pic{font-size:2.2rem;line-height:1;cursor:pointer;min-width:2.6rem;text-align:center;background:none;border:0;padding:0}
+.task .x{margin-left:auto;background:none;border:0;cursor:pointer;font-size:1rem}
+.stars{font-size:1.6rem;text-align:center}.timer{font-size:3rem;text-align:center;font-variant-numeric:tabular-nums}
+.bar{height:14px;background:var(--soft);border-radius:7px;overflow:hidden}.bar div{height:100%;background:var(--ok);transition:width .5s}
+input[type=text],select{padding:9px;border-radius:8px;border:1px solid #ccc;font-size:1rem}
+.hid{display:none}small{color:#666}
+</style></head><body>
+<header><h1>Petits Pas</h1><small style="color:#fff">Routine stable et activités pour enfant TDAH</small></header>
+<nav><button data-t="routine" class="on">Routine</button><button data-t="activites">Activités</button><button data-t="semaine">Semaine</button><button data-t="minuteur">Minuteur</button><button data-t="conseils">Conseils</button></nav>
+<main>
+<section id="routine">
+ <div class="card"><div id="moments" style="display:flex;gap:8px;margin-bottom:10px">
+ <button class="mom" data-v="matin"><img src="pictos/25704.png" alt=""><span>Matin</span></button>
+ <button class="mom" data-v="apres"><img src="pictos/37047.png" alt=""><span>Après l'école</span></button>
+ <button class="mom" data-v="soir"><img src="pictos/26997.png" alt=""><span>Soir</span></button></div>
+ <select id="moment" style="display:none"><option value="matin">🌅 Matin</option><option value="apres">🎒 Après l'école</option><option value="soir">🌙 Soir</option></select>
+ <div class="bar" style="margin-top:12px"><div id="prog"></div></div><div class="stars" id="stars"></div><div id="list"></div>
+ <div id="tForm" style="display:none;gap:6px;margin-top:8px"><select id="newI" title="Pictogramme"><option value="">Auto</option></select><input type="text" id="newT" placeholder="Nouvelle étape (ex : Brosser les dents)" style="flex:1"><button class="btn p" id="add">Ajouter</button></div>
+ <label style="display:block;margin-top:8px"><input type="checkbox" id="bigP"> Mode pictogrammes (grandes images, texte lu à voix haute)</label>
+ <button class="btn" id="pBtn2" style="margin-top:8px">🔒 Modifier la routine (parent)</button> <button class="btn" id="reset" style="margin-top:8px">Recommencer la journée</button></div>
+</section>
+<section id="activites" class="hid"><div class="card"><select id="cat"><option value="">Toutes</option><option value="Bouger">🏃 Bouger</option><option value="Se calmer">🧘 Se calmer</option><option value="Concentration">🎯 Concentration</option><option value="Créativité">🎨 Créativité</option><option value="Émotions">💛 Émotions</option></select>
+ <button class="btn p" id="rand">Proposer une activité</button><div id="sugg" style="margin-top:12px"></div></div></section>
+<section id="semaine" class="hid">
+ <div class="card"><h3 style="margin-top:0">Ma semaine</h3><div id="week" style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center"></div>
+ <p style="text-align:center;font-size:1.2rem">Étoiles cette semaine : <b id="wtot">0</b> ★</p></div>
+ <div class="card"><h3 style="margin-top:0">Récompenses</h3><div id="rew"></div>
+ <button class="btn" id="pBtn" style="margin-top:8px">🔒 Mode parent</button> <button class="btn" id="pChg" style="margin-top:8px;display:none">Changer le code</button>
+ <div id="rForm" style="display:none;gap:6px;margin-top:8px;flex-wrap:wrap"><input type="text" id="rName" placeholder="Récompense (ex : choisir le film)" style="flex:1"><input type="text" id="rCost" placeholder="★" style="width:60px"><button class="btn p" id="rAdd">Ajouter</button></div>
+ <small style="display:block;margin-top:8px">Ajouter, supprimer ou valider une récompense nécessite le code parent (verrouillage automatique après 5 min). Les étoiles repartent à zéro chaque lundi. Une récompense débloquée peut être marquée « utilisée ».</small></div>
+</section>
+<section id="minuteur" class="hid"><div class="card"><p>Temps visuel : découper une tâche en petits blocs (ex : 10 min de devoirs + 3 min de pause).</p>
+ <div class="timer" id="tm">10:00</div><div class="bar"><div id="tbar" style="width:100%"></div></div>
+ <div style="display:flex;gap:6px;justify-content:center;margin-top:10px;flex-wrap:wrap">
+ <button class="btn" data-m="3">3 min</button><button class="btn" data-m="5">5 min</button><button class="btn" data-m="10">10 min</button><button class="btn" data-m="15">15 min</button><button class="btn p" id="go">Démarrer / Pause</button></div></div></section>
+<section id="conseils" class="hid"><div class="card" id="tips"></div></section>
+<p style="text-align:center"><small>Cet outil ne remplace pas un avis médical ou l'accompagnement d'un professionnel de santé.</small><br><small>Pictogrammes : Sergio Palao, origine <a href="https://arasaac.org">ARASAAC</a> (Gouvernement d'Aragon), licence <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr">CC BY-NC-SA</a>.</small></p>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const defaults={matin:["Se lever","Aller aux toilettes","S'habiller","Petit-déjeuner","Brosser les dents","Préparer le cartable"],
+apres:["Goûter","Bouger 15 min dehors","Devoirs (blocs de 10 min)","Temps libre","Ranger ses affaires"],
+soir:["Dîner","Douche","Pyjama","Brosser les dents","Histoire / moment calme","Lumière éteinte"]};
+let data=JSON.parse(localStorage.getItem("pp")||"null")||Object.fromEntries(Object.entries(defaults).map(([k,v])=>[k,v.map(t=>({t,d:false}))]));
+const save=()=>localStorage.setItem("pp",JSON.stringify(data));
+// ---- Pictogrammes ----
+const PICS=[["bouteille","🫙"],["lever|réveil","⏰"],["toilette","🚽"],["habill","👕"],["petit-déj|déjeuner|dîner|repas|manger","🍽️"],["goûter","🍎"],["dent","🪥"],["cartable|sac","🎒"],
+["dehors|bouger|parc|sortie","🌳"],["devoir|école|lire|lecture","📚"],["temps libre|jeu|jouer","🧸"],["ranger","🧺"],["douche|bain","🛁"],["pyjama","🛌"],
+["histoire|calme","📖"],["lumière|dormir|coucher","🌙"],["dessert|glace","🍦"],["film|écran|tablette","🎬"],["parcours|obstacle","🧗"],["danse|chanson|musique","💃"],
+["corde|saut","🤸"],["respir|ballon","🎈"],["pâte|modeler","🫓"],["puzzle","🧩"],["memory","🃏"],["objet|trouver","🔍"],["construction|lego","🧱"],
+["dessin","🖍️"],["recette|cuisine","🧑‍🍳"],["météo|émotion","🌦️"],["réussi","🏆"],["mime","🎭"],["chiens|chien|animal","🐶"],["vélo","🚲"],["médicament","💊"],["eau|boire","💧"]];
+const pic=(t,i)=>i||((PICS.find(([k])=>new RegExp(k,"i").test(t))||[,"⭐"])[1]);
+const AR={"⏰": {"f": "pictos/8989.png", "k": "réveiller"}, "🚽": {"f": "pictos/5921.png", "k": "toilettes"}, "👕": {"f": "pictos/6627.png", "k": "s'habiller"}, "🍽️": {"f": "pictos/6456.png", "k": "manger"}, "🪥": {"f": "pictos/2326.png", "k": "se brosser les dents"}, "🌳": {"f": "pictos/2859.png", "k": "parc"}, "📚": {"f": "pictos/11228.png", "k": "devoirs"}, "🧸": {"f": "pictos/23392.png", "k": "jouer"}, "🧺": {"f": "pictos/2872.png", "k": "ranger"}, "🛁": {"f": "pictos/26803.png", "k": "doucher"}, "🛌": {"f": "pictos/2522.png", "k": "pyjama"}, "📖": {"f": "pictos/38631.png", "k": "raconter une histoire"}, "🌙": {"f": "pictos/6479.png", "k": "dormir"}, "🍦": {"f": "pictos/2420.png", "k": "glace"}, "🎬": {"f": "pictos/29123.png", "k": "regarder la télévision"}, "🧗": {"f": "pictos/25648.png", "k": "circuit"}, "💃": {"f": "pictos/35747.png", "k": "danse"}, "🤸": {"f": "pictos/3265.png", "k": "corde à sauter"}, "🎈": {"f": "pictos/2486.png", "k": "respirer"}, "🫓": {"f": "pictos/2529.png", "k": "pâte à modeler"}, "🧩": {"f": "pictos/2540.png", "k": "puzzle"}, "🃏": {"f": "pictos/39085.png", "k": "memory"}, "🔍": {"f": "pictos/6947.png", "k": "chercher"}, "🧱": {"f": "pictos/2713.png", "k": "construire"}, "🖍️": {"f": "pictos/8088.png", "k": "dessiner"}, "🧑‍🍳": {"f": "pictos/2342.png", "k": "cuisiner"}, "🌦️": {"f": "pictos/12359.png", "k": "émotions"}, "🏆": {"f": "pictos/38566.png", "k": "Félicitations!"}, "🐶": {"f": "pictos/9016.png", "k": "promener le chien"}, "🚲": {"f": "pictos/6045.png", "k": "se balader en vélo"}, "💊": {"f": "pictos/8359.png", "k": "sachet de médicament"}, "💧": {"f": "pictos/6061.png", "k": "boire"}, "🫙": {"f": "pictos/2288.png", "k": "bouteille"}, "⭐": {"f": "pictos/2752.png", "k": "étoile"}, "🔒": {"f": "pictos/6957.png", "k": "cadenas"}, "🎁": {"f": "pictos/25381.png", "k": "cadeau"}, "🍎": {"f": "pictos/4695.png", "k": "goûter"}, "🎒": {"f": "pictos/2475.png", "k": "sac à dos"}, "🎭": {"f": "pictos/37343.png", "k": "mime"}};
+const img=e=>AR[e]?`<img src="${AR[e].f}" alt="${AR[e].k}" onerror="this.replaceWith('${e}')">`:e;
+const say=t=>{const N=window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.Plugins.TextToSpeech;
+ if(N){N.stop().catch(()=>{});N.speak({text:t,lang:"fr-FR",rate:.9}).catch(()=>{});return}
+ try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="fr-FR";u.rate=.9;speechSynthesis.speak(u)}catch(e){}};
+[...new Set(PICS.map(x=>x[1]))].forEach(e=>$("#newI").insertAdjacentHTML("beforeend",`<option value="${e}">${AR[e]?AR[e].k:e}</option>`));
+const bigP=()=>localStorage.getItem("ppbig")==="1";
+const isP=()=>{try{return parent}catch(e){return false}};
+function render(){const P=isP();document.querySelectorAll(".mom").forEach(b=>b.classList.toggle("on",b.dataset.v===$("#moment").value));$("#tForm").style.display=P?"flex":"none";const m=$("#moment").value,l=data[m];$("#list").innerHTML="";
+ l.forEach((x,i)=>{const e=document.createElement("label");e.className="task"+(x.d?" done":"")+(bigP()?" big":"");
+  e.innerHTML=`<input type="checkbox" ${x.d?"checked":""}><button class="pic" title="Écouter" >${img(pic(x.t,x.i))}</button><span style="${bigP()?"font-size:.95rem;color:#555":""}">${bigP()?"":(i+1)+". "}${x.t}</span>${P?'<button class="x" title="Supprimer">✕</button>':""}`;
+  e.querySelector("input").onchange=()=>{x.d=!x.d;save();if(x.d&&bigP())say("Bravo !");render()};e.querySelector(".pic").onclick=ev=>{ev.preventDefault();say(x.t)};const xr=e.querySelector(".x");if(xr)xr.onclick=ev=>{ev.preventDefault();if(!isP())return;l.splice(i,1);save();render()};$("#list").append(e)});
+ const n=l.filter(x=>x.d).length,p=l.length?n/l.length*100:0;$("#prog").style.width=p+"%";
+ $("#stars").textContent=p===100&&l.length?"★ Bravo, routine terminée ! ★":"★".repeat(n)+"☆".repeat(l.length-n)}
+$("#moment").onchange=()=>render();document.querySelectorAll(".mom").forEach(b=>b.onclick=()=>{$("#moment").value=b.dataset.v;render();if(bigP())say(b.textContent.trim())});$("#add").onclick=()=>{if(!isP())return;const v=$("#newT").value.trim();if(v){data[$("#moment").value].push({t:v,d:false,i:$("#newI").value||undefined});$("#newT").value="";$("#newI").value="";save();render()}};
+$("#reset").onclick=()=>{if(!parent){const saved=localStorage.getItem("ppc");
+ if(!saved)return alert("Créez d'abord un code parent dans l'onglet Semaine (bouton Mode parent).");
+ const c=prompt("Code parent pour recommencer la journée :");if(c===null)return;if(hash(c)!==saved)return alert("Code incorrect.")}
+ if(!confirm("Décocher toutes les étapes et remettre les étoiles du jour à zéro ?"))return;Object.values(data).forEach(l=>l.forEach(x=>x.d=false));save();render()};
+const h=new Date().getHours();$("#moment").value=h<11?"matin":h<18?"apres":"soir";render();
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.remove("on"));b.classList.add("on");
+ document.querySelectorAll("main section").forEach(s=>s.classList.add("hid"));$("#"+b.dataset.t).classList.remove("hid")});
+const acts=[["Bouger","Parcours d'obstacles avec coussins et chaises","15 min"],["Bouger","Jeu « Jacques a dit » avec mouvements","10 min"],["Bouger","Danse libre sur 3 chansons","10 min"],["Bouger","Sauter à la corde en comptant","5 min"],
+["Se calmer","Respiration du ballon : gonfler le ventre 4 s, souffler 6 s","3 min"],["Se calmer","Pâte à modeler en silence","10 min"],["Se calmer","Écouter une histoire audio allongé","15 min"],["Se calmer","Bouteille de calme à paillettes à observer","3 min"],
+["Concentration","Puzzle adapté à l'âge","15 min"],["Concentration","Jeu de Memory","10 min"],["Concentration","Trouver 5 objets rouges dans la pièce","5 min"],["Concentration","Jeu de construction en suivant un modèle","15 min"],
+["Créativité","Dessiner sa journée en 3 cases","10 min"],["Créativité","Recette simple ensemble (étapes illustrées)","20 min"],["Créativité","Inventer une histoire à tour de rôle","10 min"],
+["Émotions","Météo des émotions : soleil, nuage, orage ?","5 min"],["Émotions","Nommer 3 choses réussies aujourd'hui","5 min"],["Émotions","Jeu de mimes des émotions","10 min"]];
+$("#rand").onclick=()=>{const c=$("#cat").value,f=acts.filter(a=>!c||a[0]===c),a=f[Math.floor(Math.random()*f.length)];
+ $("#sugg").innerHTML=`<div class="task"><button class="pic" title="Écouter">${img(pic(a[1]))}</button><span><b>${a[1]}</b><br><small>${a[0]} · ${a[2]}</small></span></div>`;$("#sugg .pic").onclick=()=>say(a[1]);if(bigP())say(a[1])};
+let tot=600,left=600,iv=null;const show=()=>{$("#tm").textContent=`${String(Math.floor(left/60)).padStart(2,"0")}:${String(left%60).padStart(2,"0")}`;$("#tbar").style.width=left/tot*100+"%"};
+document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{clearInterval(iv);iv=null;tot=left=b.dataset.m*60;show()});
+$("#go").onclick=()=>{if(iv){clearInterval(iv);iv=null;return}iv=setInterval(()=>{left--;show();if(left<=0){clearInterval(iv);iv=null;$("#tm").textContent="Terminé !"}},1000)};
+$("#tips").innerHTML="<h3>Conseils pour les parents</h3><ul>"+["Gardez les mêmes horaires chaque jour, y compris le week-end autant que possible.","Une consigne à la fois, courte, en regardant l'enfant.","Utilisez des supports visuels : images, couleurs, minuteur.","Félicitez l'effort immédiatement et précisément.","Prévoyez des pauses de mouvement entre les tâches calmes.","Annoncez les transitions : « dans 5 minutes, on range ».","Limitez les écrans avant le coucher.","Prenez soin de vous aussi : le soutien parental compte."].map(t=>`<li>${t}</li>`).join("")+"</ul>";
+
+// ---- Suivi hebdomadaire ----
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const monday=()=>{const d=new Date();d.setHours(12);d.setDate(d.getDate()-((d.getDay()+6)%7));return d};
+let hist=JSON.parse(localStorage.getItem("pph")||"{}");
+let rewards=JSON.parse(localStorage.getItem("ppr")||"null")||[{n:"Choisir le dessert",c:10},{n:"15 min de jeu en plus",c:20},{n:"Choisir le film du week-end",c:35},{n:"Sortie au parc avec papa/maman",c:50}];
+let used=JSON.parse(localStorage.getItem("ppu")||"{}");
+const today=iso(new Date());
+if(localStorage.getItem("ppd")!==today){Object.values(data).forEach(l=>l.forEach(x=>x.d=false));save();localStorage.setItem("ppd",today)}
+function record(){hist[today]=Object.values(data).flat().filter(x=>x.d).length;localStorage.setItem("pph",JSON.stringify(hist));renderWeek()}
+function renderWeek(){const m=monday(),wk=iso(m),days=["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"];let tot=0,h="";
+ days.forEach((j,i)=>{const d=new Date(m);d.setDate(m.getDate()+i);const k=iso(d),n=hist[k]||0;tot+=n;
+  h+=`<div style="background:${k===today?"#d6e7e7":"var(--soft)"};border-radius:8px;padding:6px 2px"><b>${j}</b><div style="font-size:1.3rem">${n}</div><small>★</small></div>`});
+ $("#week").innerHTML=h;$("#wtot").textContent=tot;const u=used[wk]||[];
+ $("#rew").innerHTML="";rewards.sort((a,b)=>a.c-b.c).forEach((r,i)=>{const ok=tot>=r.c,us=u.includes(r.n),e=document.createElement("div");
+  e.className="task";e.style.opacity=ok&&!us?1:.6;
+  e.innerHTML=`<button class="pic" title="Écouter">${img(pic(r.n))}</button><span style="font-size:1.4rem">${us?"✔":ok?"🎁":"🔒"}</span><span>${r.n}<br><small>${r.c} ★ ${ok?"":"– encore "+(r.c-tot)}</small></span>`+
+  (ok&&!us&&parent?'<button class="btn p" style="margin-left:auto">Utiliser</button>':'')+(parent?'<button class="x" title="Supprimer">✕</button>':'');
+  e.querySelector(".pic").onclick=()=>say(r.n+(us?", déjà utilisée":ok?", débloquée":", encore "+(r.c-tot)+" étoiles"));const b=e.querySelector(".btn");if(b)b.onclick=()=>{(used[wk]=used[wk]||[]).push(r.n);localStorage.setItem("ppu",JSON.stringify(used));renderWeek()};
+  const xb=e.querySelector(".x");if(xb)xb.onclick=()=>{rewards.splice(i,1);localStorage.setItem("ppr",JSON.stringify(rewards));renderWeek()};$("#rew").append(e)})}
+// ---- Code parent ----
+let parent=false,lockT=null;
+const hash=t=>{let h=7;for(const c of t+"petitspas")h=(h*31+c.charCodeAt(0))>>>0;return String(h)};
+function setParent(v){parent=v;clearTimeout(lockT);if(v)lockT=setTimeout(()=>setParent(false),5*60*1000);
+ $("#pBtn").textContent=v?"🔓 Verrouiller (mode parent actif)":"🔒 Mode parent";$("#rForm").style.display=v?"flex":"none";$("#pChg").style.display=v?"inline-block":"none";$("#pBtn2").textContent=v?"🔓 Verrouiller":"🔒 Modifier la routine (parent)";render();renderWeek()}
+$("#pBtn").onclick=()=>{if(parent)return setParent(false);const saved=localStorage.getItem("ppc");
+ if(!saved){const a=prompt("Créez un code parent (4 chiffres) :");if(!/^\d{4}$/.test(a||""))return alert("Le code doit contenir 4 chiffres.");
+  if(prompt("Confirmez le code :")!==a)return alert("Les codes ne correspondent pas.");localStorage.setItem("ppc",hash(a));return setParent(true)}
+ const c=prompt("Code parent :");if(c===null)return;if(hash(c)===saved)setParent(true);else alert("Code incorrect.")};
+$("#pBtn2").onclick=()=>$("#pBtn").click();
+$("#pChg").onclick=()=>{if(!parent)return;
+ const old=prompt("Code actuel :");if(old===null)return;if(hash(old)!==localStorage.getItem("ppc"))return alert("Code actuel incorrect.");
+ const a=prompt("Nouveau code (4 chiffres) :");if(a===null)return;if(!/^\d{4}$/.test(a))return alert("Le code doit contenir 4 chiffres.");
+ if(prompt("Confirmez le nouveau code :")!==a)return alert("Les codes ne correspondent pas. Le code n'a pas été modifié.");
+ localStorage.setItem("ppc",hash(a));alert("Code parent modifié.");setParent(true)};
+$("#rAdd").onclick=()=>{if(!parent)return;const n=$("#rName").value.trim(),c=parseInt($("#rCost").value);if(n&&c>0){rewards.push({n,c});localStorage.setItem("ppr",JSON.stringify(rewards));$("#rName").value=$("#rCost").value="";renderWeek()}};
+$("#bigP").checked=bigP();$("#bigP").onchange=e=>{localStorage.setItem("ppbig",e.target.checked?"1":"0");render()};
+const _render=render;render=function(){_render();record()};render();
+// ---- Installation (PWA) ----
+if("serviceWorker" in navigator&&location.protocol.startsWith("http")&&!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()))navigator.serviceWorker.register("sw.js");
+</script></body></html>
