@@ -25,3 +25,10 @@ Si vous ajoutez des pictogrammes, ajoutez-les aussi à la liste de `sw.js` et ch
 - Données (routines, étoiles, code parent) : stockage local de l'appareil.
 
 Pictogrammes : Sergio Palao, ARASAAC (Gouvernement d'Aragon), licence CC BY-NC-SA – usage non commercial.
+
+## Signature et Play Store
+La compilation GitHub produit `petits-pas-play-store` : `petits-pas.aab` (à envoyer sur la Play Console)
+et `petits-pas-release.apk` (signé, installable). La clé de publication est stockée dans les secrets
+GitHub `ANDROID_KEYSTORE_BASE64` / `ANDROID_KEYSTORE_PASSWORD`. Ne jamais l'ajouter au dépôt.
+Le numéro de version (versionCode) augmente automatiquement à chaque compilation ;
+changez `version` dans package.json pour le nom de version affiché.

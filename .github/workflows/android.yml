@@ -7,13 +7,37 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 24 }
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: 21 }
       - run: npm install
       - run: npm run build
       - run: '[ -d android ] || npx cap add android'
       - run: mkdir -p assets && cp icons/icon-512.png assets/icon.png && npx @capacitor/assets generate --android --iconBackgroundColor '#4f8a8b' --splashBackgroundColor '#f6f4ef' || true
       - run: npx cap sync android
-      - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
+      - name: Numéro de version
+        run: |
+          V=$(node -p "require('./package.json').version")
+          sed -i -E "s/versionCode [0-9]+/versionCode ${{ github.run_number }}/; s/versionName \"[^\"]*\"/versionName \"$V\"/" android/app/build.gradle
+          grep -E "versionCode|versionName" android/app/build.gradle
+      - name: Compilation (debug + release)
+        run: cd android && chmod +x gradlew && ./gradlew assembleDebug assembleRelease bundleRelease
+      - name: Signature
+        if: ${{ env.KS != '' }}
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KP: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          echo "$KS" | base64 -d > upload.jks
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          mkdir -p out
+          jarsigner -keystore upload.jks -storepass "$KP" -keypass "$KP" -sigalg SHA256withRSA -digestalg SHA-256 \
+            -signedjar out/petits-pas.aab android/app/build/outputs/bundle/release/app-release.aab upload
+          $BT/zipalign -p -f 4 android/app/build/outputs/apk/release/app-release-unsigned.apk out/aligned.apk
+          $BT/apksigner sign --ks upload.jks --ks-pass env:KP --ks-key-alias upload --out out/petits-pas-release.apk out/aligned.apk
+          $BT/apksigner verify --print-certs out/petits-pas-release.apk | grep -i sha-256
+          jarsigner -verify out/petits-pas.aab | tail -1
+          rm -f upload.jks out/aligned.apk
       - uses: actions/upload-artifact@v4
         with: { name: petits-pas-apk, path: android/app/build/outputs/apk/debug/app-debug.apk }
+      - uses: actions/upload-artifact@v4
+        with: { name: petits-pas-play-store, path: out/ }
