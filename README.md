@@ -1,5 +1,7 @@
 # Petits Pas – Routine & activités pour enfant TDAH
 
+Langues : français, anglais, portugais du Brésil (sélecteur en haut à droite ; détection automatique). Textes dans `i18n.js`.
+
 Un seul code (HTML/JS, sans dépendance) pour deux versions :
 
 ## 1. Application web installable (PWA)
